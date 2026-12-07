@@ -1,4 +1,7 @@
 @import "tailwindcss";
+
+@custom-variant hover (&:hover);
+
 @theme {
   --text: #a8a3b0;
   --text-h: #f5f4f7;
