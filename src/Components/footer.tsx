@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="flex flex-row gap-6 items-center">
             <img
               className="h-13 justify-self-start"
-              src="public\Logo-CircleOutlined-Yellow.png"></img>
+              src="\Logo-CircleOutlined-Yellow.png"></img>
             <div className="text-sm font-normal">
               <div>Developed by</div>
               <div>George Allman</div>

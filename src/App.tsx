@@ -103,7 +103,7 @@ function App() {
             <div className="flex flex-row justify-center">
               <img
                 className="h-13"
-                src="public\Logo-CircleOutlined-Yellow.png"
+                src="\Logo-CircleOutlined-Yellow.png"
               ></img>
             </div>
           </div>
@@ -247,6 +247,9 @@ function App() {
               <div className="w-full border-b-1 mt-10">
                 <div className="text-text text-2xl text-left">Our Mission</div>
               </div>
+              <div className="text-lg text-text-h text-left font-normal mt-2">
+                To foster a vibrant and inclusive community for Electrical Engineering students at the University of Sydney, providing opportunities for personal growth, professional development, and meaningful connections within the field.
+              </div>
               <div className="w-full border-b-1 mt-10">
                 <div className="text-text text-2xl text-left">Our Members</div>
               </div>
@@ -282,7 +285,7 @@ function App() {
                 </div>
               </div>
               <div className="text-lg text-text-h text-left font-normal mt-2">
-                SparkSoc believes
+                We act as a medium between sponsors and students, providing a platform for our industry partners to invest in the next generation of engineers, whilst exposing our members to the best opportunities in the field and delivering further value to their university experience.
               </div>
               <div className="w-full flex flex-row gap-6 justify-center">
               {/* opens the PDF linked under "prospectuslink" in the Sponsors sheet */}
