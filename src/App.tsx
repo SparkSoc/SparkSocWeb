@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import NavLinks from "./Components/navbutton";
+import NavLinks, { MobileMenu } from "./Components/navbutton";
 import gridSvg from "./assets/grid.svg";
 import componentsSvg from "./assets/components.svg";
 import TeamSection from "./Components/teamSection";
@@ -91,9 +91,12 @@ function App() {
   return (
     <div className="flex w-full">
       <div className="flex-1 min-w-0">
+        {/* Responsive: below 1280px (xl) the centred links don't fit, so they
+            become a menu button; logo, padding and "Join Us" shrink on phones.
+            From xl up everything is exactly the desktop layout. */}
         <div
           id="navbar"
-          className="w-full fixed top-0 left-0 z-10 flex justify-between items-center px-[15vw] backdrop-blur-2xl py-3 border-b border-white/10"
+          className="w-full fixed top-0 left-0 z-10 flex justify-between items-center px-4 md:px-[6vw] xl:px-[15vw] backdrop-blur-2xl py-3 border-b border-white/10"
         >
           <div
             aria-hidden="true"
@@ -102,22 +105,25 @@ function App() {
           <div className="flex flex-row">
             <div className="flex flex-row justify-center">
               <img
-                className="h-13"
+                className="h-10 sm:h-13"
                 src="\Logo-CircleOutlined-Yellow.png"
               ></img>
             </div>
           </div>
-          <div className="absolute left-1/2 -translate-x-1/2">
+          <div className="hidden xl:block absolute left-1/2 -translate-x-1/2">
             <NavLinks></NavLinks>
           </div>
 
-          <a
-            href="https://clubs.usu.edu.au/SparkSoc/club_signup"
-            target="_blank"
-            className="cursor-pointer relative flex gap-12 text-lg px-9 pb-2 pt-1.5 text-text-h border-1 duration-200 border-white/30 rounded-lg transition-colors hover:bg-white hover:text-bg"
-          >
-            Join Us
-          </a>
+          <div className="flex items-center gap-3">
+            <a
+              href="https://clubs.usu.edu.au/SparkSoc/club_signup"
+              target="_blank"
+              className="cursor-pointer relative flex gap-12 text-base px-5 pb-1.5 pt-1 sm:text-lg sm:px-9 sm:pb-2 sm:pt-1.5 text-text-h border-1 duration-200 border-white/30 rounded-lg transition-colors hover:bg-white hover:text-bg"
+            >
+              Join Us
+            </a>
+            <MobileMenu />
+          </div>
         </div>
 
         {/* one continuous relative wrapper for hero -> contact, height = sum
@@ -178,43 +184,43 @@ function App() {
           {/* HERO */}
           <div
             id="home"
-            className="relative w-full h-[100vh] flex items-center justify-center text-center px-4"
+            className="relative w-full h-[100svh] xl:h-[100vh] flex items-center justify-center text-center px-4"
           >
             <div className="relative max-w-3xl">
-              <p className="text-sm font-semibold text-text tracking-wide uppercase mb-10">
+              <p className="text-base xl:text-sm font-semibold text-text tracking-wide uppercase mb-10">
                 The University of Sydney Electrical Engineering Society
               </p>
-              <div className="text-[5.5vw] font-weight-900 text-text-h mb-6 mt-14">
+              <div className="text-[4rem] xl:text-[5.5vw] font-weight-900 text-text-h mb-6 mt-8 sm:mt-14">
                 SparkSoc
               </div>
-              <div className="flex mt-20 items-center justify-center gap-4">
+              <div className="grid grid-cols-2 gap-3 w-full max-w-md mx-auto xl:flex xl:max-w-none xl:mx-0 xl:items-center xl:justify-center xl:gap-4 mt-12 sm:mt-20">
                 <a
                   href="#about"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                  className="last:col-span-2 text-[1.125rem] xl:text-[1.2vw] px-4 xl:px-6 py-3.5 xl:py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
                 >
                   About
                 </a>
                 <a
                   href="#events"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                  className="last:col-span-2 text-[1.125rem] xl:text-[1.2vw] px-4 xl:px-6 py-3.5 xl:py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
                 >
                   Events
                 </a>
                 <a
                   href="#sponsors"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-all"
+                  className="last:col-span-2 text-[1.125rem] xl:text-[1.2vw] px-4 xl:px-6 py-3.5 xl:py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-all"
                 >
                   Sponsors
                 </a>
                 <a
                   href="#faq"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                  className="last:col-span-2 text-[1.125rem] xl:text-[1.2vw] px-4 xl:px-6 py-3.5 xl:py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
                 >
                   FAQ
                 </a>
                 <a
                   href="#contact"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                  className="last:col-span-2 text-[1.125rem] xl:text-[1.2vw] px-4 xl:px-6 py-3.5 xl:py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
                 >
                   Contact
                 </a>
@@ -227,9 +233,9 @@ function App() {
             id="about"
             className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
           >
-            <div className="relative bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
+            <div className="relative bg-bg-secondary w-full mx-0 md:mx-[6vw] xl:mx-[15vw] border-1 border-white/10 rounded-3xl sm:rounded-4xl p-5 sm:p-8 md:p-10 xl:p-15">
               <div className="text-text-h text-4xl">About Us</div>
-              <div className="text-lg text-text-h text-left font-normal mt-6">
+              <div className="text-xl xl:text-lg text-text-h text-left font-normal mt-6">
                 Founded in 2005, the University of Sydney Electrical Engineering
                 Society (SparkSoc) is a not-for-profit student organisation. We
                 hold social events, support students academically and connect
@@ -247,7 +253,7 @@ function App() {
               <div className="w-full border-b-1 mt-10">
                 <div className="text-text text-2xl text-left">Our Mission</div>
               </div>
-              <div className="text-lg text-text-h text-left font-normal mt-2">
+              <div className="text-xl xl:text-lg text-text-h text-left font-normal mt-2">
                 To foster a vibrant and inclusive community for Electrical Engineering students at the University of Sydney, providing opportunities for personal growth, professional development, and meaningful connections within the field.
               </div>
               <div className="w-full border-b-1 mt-10">
@@ -256,27 +262,27 @@ function App() {
               <SocialSection></SocialSection>
             </div>
           </div>
-          <div className="h-50"></div>
+          <div className="h-24 sm:h-32 xl:h-50"></div>
 
           {/* EVENTS */}
           <div
             id="events"
             className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
           >
-            <div className="relative min-w-0 bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
-              <div className="text-text-h text-4xl mb-10">Events</div>
+            <div className="relative min-w-0 bg-bg-secondary w-full mx-0 md:mx-[6vw] xl:mx-[15vw] border-1 border-white/10 rounded-3xl sm:rounded-4xl p-5 sm:p-8 md:p-10 xl:p-15">
+              <div className="text-text-h text-4xl mb-8 sm:mb-10">Events</div>
               <EventsSection></EventsSection>
             </div>
           </div>
 
-          <div className="h-50"></div>
+          <div className="h-24 sm:h-32 xl:h-50"></div>
 
           {/* SPONSORS */}
           <div
             id="sponsors"
             className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
           >
-            <div className="relative bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
+            <div className="relative bg-bg-secondary w-full mx-0 md:mx-[6vw] xl:mx-[15vw] border-1 border-white/10 rounded-3xl sm:rounded-4xl p-5 sm:p-8 md:p-10 xl:p-15">
               <div className="text-text-h text-4xl">Sponsors</div>
               <SponsorsSection></SponsorsSection>
               <div className="w-full border-b-1 mt-10">
@@ -284,19 +290,19 @@ function App() {
                   Our sponsorship methodology
                 </div>
               </div>
-              <div className="text-lg text-text-h text-left font-normal mt-2">
+              <div className="text-xl xl:text-lg text-text-h text-left font-normal mt-2">
                 We act as a medium between sponsors and students, providing a platform for our industry partners to invest in the next generation of engineers, whilst exposing our members to the best opportunities in the field and delivering further value to their university experience.
               </div>
-              <div className="w-full flex flex-row gap-6 justify-center">
+              <div className="w-full flex flex-col xl:flex-row gap-4 xl:gap-6 justify-center mt-8 xl:mt-0">
               {/* opens the PDF linked under "prospectuslink" in the Sponsors sheet */}
-              <ProspectusButton className="flex items-center justify-center gap-2 w-full mt-10 text-2xl text-text-h border border-white/30 rounded-lg py-3 transition-colors duration-200 hover:bg-white hover:text-bg">
+              <ProspectusButton className="flex items-center justify-center gap-2 w-full xl:mt-10 text-2xl text-text-h border border-white/30 rounded-lg py-3 transition-colors duration-200 hover:bg-white hover:text-bg">
                 View Prospectus
               </ProspectusButton>
               {/* opens the visitor's email app with a new message to us; the
                   subject is pre-filled (delete "?subject=..." to leave it blank) */}
               <a
                 href="mailto:sponsorship@sparksoc.com?subject=Sponsorship%20enquiry"
-                className="flex items-center justify-center gap-2 w-full mt-10 text-2xl text-text-h border border-white/30 rounded-lg py-3 transition-colors duration-200 hover:bg-white hover:text-bg"
+                className="flex items-center justify-center gap-2 w-full xl:mt-10 text-2xl text-text-h border border-white/30 rounded-lg py-3 transition-colors duration-200 hover:bg-white hover:text-bg"
               >
                 Sponsor Us
               </a>
@@ -304,14 +310,14 @@ function App() {
             </div>
           </div>
 
-          <div className="h-50"></div>
+          <div className="h-24 sm:h-32 xl:h-50"></div>
 
           {/* FAQ */}
           <div
             id="faq"
             className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
           >
-            <div className="relative min-w-0 bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
+            <div className="relative min-w-0 bg-bg-secondary w-full mx-0 md:mx-[6vw] xl:mx-[15vw] border-1 border-white/10 rounded-3xl sm:rounded-4xl p-5 sm:p-8 md:p-10 xl:p-15">
               <div className="text-text-h text-4xl">
                 Frequently Asked Questions
               </div>
@@ -319,7 +325,7 @@ function App() {
             </div>
           </div>
 
-          <div className="h-50"></div>
+          <div className="h-24 sm:h-32 xl:h-50"></div>
         </div>
         <div id="contact">
           <Footer></Footer>

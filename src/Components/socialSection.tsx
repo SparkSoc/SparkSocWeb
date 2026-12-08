@@ -28,7 +28,7 @@ function StatTile({
         {icon}
       </div>
       <div className="text-4xl font-extrabold text-text-h">{value}</div>
-      <div className="text-sm text-text uppercase tracking-widest">{label}</div>
+      <div className="text-base xl:text-sm text-text uppercase tracking-widest">{label}</div>
     </div>
   );
 }
@@ -64,7 +64,7 @@ export default function SocialSection() {
     );
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+    <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-10">
       {/* column 1: member tally */}
       <div className="bg-bg-tertiary rounded-3xl border border-white/10 p-8 flex flex-col items-center justify-center gap-3">
         <div className="w-12 h-12 rounded-full bg-bg flex items-center justify-center text-accent">
@@ -73,19 +73,19 @@ export default function SocialSection() {
         <div className="text-4xl font-extrabold text-text-h">
           {stats.members}
         </div>
-        <div className="text-sm text-text uppercase tracking-widest">
+        <div className="text-base xl:text-sm text-text uppercase tracking-widest">
           Members
         </div>
       </div>
 
       {/* columns 2-3: views per quarter + instagram followers */}
-      <div className="md:col-span-2 bg-bg-tertiary rounded-3xl border border-white/10 p-8 flex flex-col sm:flex-row items-stretch gap-8">
+      <div className="xl:col-span-2 bg-bg-tertiary rounded-3xl border border-white/10 p-5 sm:p-8 flex flex-row items-stretch gap-4 sm:gap-8">
         <StatTile
           icon={<FaInstagram className="w-6 h-6" />}
           value={stats.instagramFollowers}
           label="Instagram followers"
         />
-        <div className="hidden sm:block w-px bg-white/10" />
+        <div className="w-px bg-white/10" />
         <StatTile
           icon={<FaEye className="w-6 h-6" />}
           value={stats.viewsPerQuarter}

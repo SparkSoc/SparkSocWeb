@@ -43,19 +43,19 @@ function TeamCard({ member }: { member: TeamMember }) {
         )}
       </div>
 
-      <p className="text-xs font-bold tracking-widest text-gray-400 uppercase mb-1">
+      <p className="text-sm xl:text-xs font-bold tracking-widest text-gray-400 uppercase mb-1">
         {member.role}
       </p>
 
       <div className="w-full flex items-center justify-between gap-3">
-        <h3 className="text-2xl text-text-h">{member.name}</h3>
+        <h3 className="min-w-0 break-words xl:min-w-auto xl:break-normal text-2xl sm:text-xl lg:text-2xl text-text-h">{member.name}</h3>
         {member.linkedin && (
           <a
             href={member.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${member.name}'s LinkedIn`}
-            className="shrink-0 border-white/15 flex items-center justify-center text-text-h hover:text-accent transition-colors">
+            className="shrink-0 border-white/15 flex items-center justify-center text-text-h hover:text-accent transition-colors max-xl:relative max-xl:before:absolute max-xl:before:-inset-2">
             <FaLinkedin className="w-7 h-7 " />
           </a>
         )}
@@ -99,7 +99,7 @@ export default function TeamSection() {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-10">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 mt-10">
       {team.map((member) => (
         <TeamCard key={member.name} member={member} />
       ))}

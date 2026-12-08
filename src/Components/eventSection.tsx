@@ -40,8 +40,6 @@ const CATEGORIES = [
   },
 ];
 
-// must match the gap-6 on the carousel track (1.5rem = 24px)
-const GAP_PX = 24;
 
 interface EventItem {
   date?: string;
@@ -416,8 +414,9 @@ function CalendarButton({
         className={`absolute inset-0 flex items-center justify-center gap-2 text-sm text-text-h border border-white/30 rounded-lg cursor-pointer whitespace-nowrap transition-all duration-200 hover:bg-white hover:text-bg ${
           open ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}>
-        <FaRegCalendar className="w-4 h-4" />
-        Add to calendar
+        <FaRegCalendar className="w-4 h-4 shrink-0" />
+        <span className="@min-[150px]:hidden">Calendar</span>
+        <span className="hidden @min-[150px]:inline">Add to calendar</span>
       </button>
     </div>
   );
@@ -437,7 +436,7 @@ function CategoryCard({
       />
       <div className="p-6">
         <h3 className="text-xl text-text-h mb-2">{title}</h3>
-        <p className="text-text text-sm font-medium">{description}</p>
+        <p className="text-text text-base xl:text-sm font-medium">{description}</p>
       </div>
     </div>
   );
@@ -448,25 +447,41 @@ function EventCard({ event }: { event: EventItem }) {
   const calendar = getCalendarTimes(event);
 
   return (
-    // 1 card on mobile, 2 on small screens, 3 (filling the full width) on large
-    <div className="snap-start shrink-0 flex basis-full sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)]">
-      <div className="flex-1 flex flex-col bg-bg-tertiary rounded-3xl border border-white/15 shadow-sm overflow-hidden text-left">
+    // 2 cards at a time below xl (gap is 0.75rem on phones, 1.5rem from sm),
+    // 3 (filling the full width) on desktop
+    <div className="snap-start shrink-0 min-w-0 flex basis-[calc((100%-0.75rem)/2)] sm:basis-[calc((100%-1.5rem)/2)] xl:basis-[calc((100%-3rem)/3)]">
+      <div className="flex-1 min-w-0 flex flex-col bg-bg-tertiary rounded-3xl border border-white/15 shadow-sm overflow-hidden text-left">
         <img
           src={driveImage(event.imageUrl)}
           alt={event.title}
           draggable={false}
-          className="w-full h-44 object-cover"
+          className="w-full h-28 sm:h-44 object-cover"
         />
-        <div className="flex flex-col flex-1 p-5">
+        <div className="flex flex-col flex-1 p-3.5 sm:p-5">
           {(event.date || time) && (
-            // calendar icon · date · bullet · time, all on one line
+            // desktop: calendar icon · date · bullet · time on one line.
+            // below xl: the time wraps onto its own line (lined up under the
+            // date) and the bullet is hidden
             <p className="flex flex-wrap items-center gap-x-2 text-accent text-sm mb-2">
               <FaRegCalendar className="shrink-0" />
               {event.date && (
                 <span className="whitespace-nowrap">{event.date}</span>
               )}
-              {event.date && time && <span aria-hidden="true">•</span>}
-              {time && <span className="whitespace-nowrap">{time}</span>}
+              {event.date && time && (
+                <span aria-hidden="true" className="max-xl:hidden">
+                  •
+                </span>
+              )}
+              {time && (
+                <span
+                  className={`whitespace-nowrap max-[379px]:whitespace-normal ${
+                    event.date
+                      ? "max-xl:basis-full sm:max-xl:pl-[calc(1em+0.5rem)]"
+                      : ""
+                  }`}>
+                  {time}
+                </span>
+              )}
             </p>
           )}
           <h3 className="text-xl text-text-h mb-2">{event.title}</h3>
@@ -484,7 +499,7 @@ function EventCard({ event }: { event: EventItem }) {
                   rel="noopener noreferrer"
                   draggable={false}
                   className={CARD_BUTTON}>
-                  <FaInstagram className="w-4 h-4" />
+                  <FaInstagram className="w-4 h-4 shrink-0" />
                   View event
                 </a>
               )}
@@ -524,9 +539,13 @@ function EventsCarousel() {
 
   // distance of one card + gap, read from the DOM so it tracks the responsive width
   const getStep = () => {
-    const first = trackRef.current?.firstElementChild as HTMLElement | null;
+    const track = trackRef.current;
+    const first = track?.firstElementChild as HTMLElement | null;
+    if (!track || !first) return 0;
+    // the gap is smaller on phones, so read it rather than hard-coding it
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     // getBoundingClientRect keeps the fractional width; offsetWidth rounds it
-    return first ? first.getBoundingClientRect().width + GAP_PX : 0;
+    return first.getBoundingClientRect().width + gap;
   };
 
   const scroll = (dir: 1 | -1) => {
@@ -598,7 +617,7 @@ function EventsCarousel() {
         onClickCapture={onClickCapture}
         // -mx-2 px-2 scroll-px-2: an 8px gutter inside the scroll box so sub-pixel
         // snap rounding lands in the gutter instead of clipping a card's border
-        className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth py-2 -mx-2 px-2 scroll-px-2 cursor-grab active:cursor-grabbing select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        className="flex gap-3 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth py-2 -mx-2 px-2 scroll-px-2 cursor-grab active:cursor-grabbing select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {events.map((event, i) => (
           <EventCard key={`${event.title}-${i}`} event={event} />
         ))}
@@ -625,7 +644,7 @@ function EventsCarousel() {
 export default function EventsSection() {
   return (
     <div className="w-full">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {CATEGORIES.map((c) => (
           <CategoryCard key={c.title} {...c} />
         ))}

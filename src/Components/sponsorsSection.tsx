@@ -135,11 +135,11 @@ function TierGroup({ tier, sponsors }: { tier: string; sponsors: Sponsor[] }) {
 
   return (
     <div className="mb-14">
-      <p className="text-xl text-text-h font-bold tracking-widest text-text uppercase mb-20">
+      <p className="text-xl text-text-h font-bold tracking-widest text-text uppercase mb-10 sm:mb-20">
         {tier} Sponsors
       </p>
       {/* flex-wrap + justify-center: a leftover card on the last row is centred */}
-      <div className="flex flex-wrap justify-center mt-10 gap-6">
+      <div className="flex flex-wrap justify-center mt-6 sm:mt-10 gap-6">
         {sponsors.map((sponsor) => (
           // full width on mobile, half (minus half the 1.5rem gap) from sm up
           <div
