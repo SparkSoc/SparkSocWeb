@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import React from "react";
 
-const LINKS = ["Home", "About", "Events", "Sponsors", "Contact"];
+const LINKS = ["Home", "About", "Events", "Sponsors", "FAQ", "Contact"];
 
 export default function NavLinks() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export default function NavLinks() {
   return (
     <div
       ref={containerRef}
-      className="relative flex gap-12 p-5 text-text"
+      className="relative flex gap-[clamp(1.25rem,2.5vw,3rem)] p-5 text-text"
       onMouseLeave={handleLeave}>
       {LINKS.map((label, i) => (
         <a

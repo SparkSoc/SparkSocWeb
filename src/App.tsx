@@ -1,14 +1,15 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import NavLinks from "./Components/navbutton";
 import gridSvg from "./assets/grid.svg";
 import componentsSvg from "./assets/components.svg";
 import Logo from "./assets/Logo-CircleOutlined-Transparent.svg";
 import UnderlineHeader from "./Components/underlineHeader";
 import TeamSection from "./Components/teamSection";
-import SponsorsSection from "./Components/sponsorsSection";
+import SponsorsSection, { ProspectusButton } from "./Components/sponsorsSection";
 import Footer from "./Components/footer";
 import EventsSection from "./Components/eventSection";
 import SocialSection from "./Components/socialSection";
+import FaqSection from "./Components/faqSection";
 
 // grid.svg / components.svg share the same 1600x900 viewBox (16x9 cells @ 100px).
 // Fixed to the sheet's real pixel dimensions so cells stay true size, and
@@ -21,29 +22,81 @@ const tiledLayerStyle = {
   backgroundPosition: "top left",
 } as const;
 
+// radius of the circle around the cursor where the components show through
+const SPOTLIGHT_RADIUS = 180;
+const SPOTLIGHT_OPACITY = "0.15";
+// size of one tile of the components pattern (matches tiledLayerStyle)
+const TILE_W = 1600;
+const TILE_H = 900;
+// always-positive remainder, for cursor positions left of / above the page origin
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
 function App() {
-  // one wrapper spans hero -> contact; mouse position is tracked relative to
-  // ITS top, so it stays correct across scroll and doesn't reset at section
-  // boundaries.
+  // one wrapper spans hero -> contact; the spotlight is positioned relative to
+  // ITS top, so it stays correct across scroll and section boundaries.
   const contentRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
+  const patternRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null); // viewport coords
+  const frame = useRef(0);
+
+  // Performance: the spotlight is a small 360px circle that moves with a
+  // transform, rather than a mask over a page-sized layer. Moving that mask made
+  // the browser repaint the whole page on every mouse move, which is what lagged
+  // on slower laptops. Inside the circle, the pattern is one tile plus a margin,
+  // shifted back by a transform so it stays lined up with the page. Transforms
+  // only, so nothing is repainted, and at most one update per frame.
+  const placeSpotlight = () => {
+    frame.current = 0;
+    const el = spotlightRef.current;
+    const pattern = patternRef.current;
+    const wrap = contentRef.current;
+    if (!el || !pattern || !wrap) return;
+    if (!pointer.current) {
+      el.style.opacity = "0";
+      return;
+    }
+    const rect = wrap.getBoundingClientRect();
+    const left = pointer.current.x - rect.left - SPOTLIGHT_RADIUS;
+    const top = pointer.current.y - rect.top - SPOTLIGHT_RADIUS;
+    el.style.opacity = SPOTLIGHT_OPACITY;
+    el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    pattern.style.transform = `translate3d(${-mod(left, TILE_W)}px, ${-mod(top, TILE_H)}px, 0)`;
+  };
+
+  const scheduleSpotlight = () => {
+    if (!frame.current) frame.current = requestAnimationFrame(placeSpotlight);
+  };
 
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = contentRef.current!.getBoundingClientRect();
-    contentRef.current!.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    contentRef.current!.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    pointer.current = { x: e.clientX, y: e.clientY };
+    scheduleSpotlight();
   };
 
   const onMouseLeave = () => {
-    contentRef.current!.style.setProperty("--mx", "-9999px");
-    contentRef.current!.style.setProperty("--my", "-9999px");
+    pointer.current = null;
+    scheduleSpotlight();
   };
+
+  // keep the spotlight under the cursor while the page scrolls beneath it
+  useEffect(() => {
+    const onScroll = () => {
+      if (pointer.current) scheduleSpotlight();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame.current);
+    };
+  }, []);
 
   return (
     <div className="flex w-full">
       <div className="flex-1 min-w-0">
         <div
           id="navbar"
-          className="w-full fixed top-0 left-0 z-10 flex justify-between items-center px-[15vw] backdrop-blur-2xl py-3 border-b border-white/10">
+          className="w-full fixed top-0 left-0 z-10 flex justify-between items-center px-[15vw] backdrop-blur-2xl py-3 border-b border-white/10"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_160%_at_50%_50%,rgba(250,204,21,0.08),transparent_75%)]"
@@ -52,7 +105,8 @@ function App() {
             <div className="flex flex-row justify-center">
               <img
                 className="h-13"
-                src="public\Logo-CircleOutlined-Yellow.png"></img>
+                src="public\Logo-CircleOutlined-Yellow.png"
+              ></img>
             </div>
           </div>
           <div className="absolute left-1/2 -translate-x-1/2">
@@ -62,7 +116,8 @@ function App() {
           <a
             href="https://clubs.usu.edu.au/SparkSoc/club_signup"
             target="_blank"
-            className="cursor-pointer relative flex gap-12 text-lg px-9 pb-2 pt-1.5 text-text-h border-1 duration-200 border-white/30 rounded-lg transition-colors hover:bg-white hover:text-bg">
+            className="cursor-pointer relative flex gap-12 text-lg px-9 pb-2 pt-1.5 text-text-h border-1 duration-200 border-white/30 rounded-lg transition-colors hover:bg-white hover:text-bg"
+          >
             Join Us
           </a>
         </div>
@@ -74,7 +129,7 @@ function App() {
           onMouseMove={onMouseMove}
           onMouseLeave={onMouseLeave}
           className="relative w-full bg-bg"
-          style={{ ["--mx" as any]: "-9999px", ["--my" as any]: "-9999px" }}>
+        >
           {/* accent glow, only near the very top */}
           <div
             className="pointer-events-none absolute top-0 inset-x-0 h-[420px]"
@@ -95,24 +150,38 @@ function App() {
             }}
           />
 
-          {/* components, revealed only near the cursor — single mask, whole page */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: `url(${componentsSvg})`,
-              ...tiledLayerStyle,
-              opacity: 0.15,
-              WebkitMaskImage:
-                "radial-gradient(circle 180px at var(--mx) var(--my), black 0%, transparent 100%)",
-              maskImage:
-                "radial-gradient(circle 180px at var(--mx) var(--my), black 0%, transparent 100%)",
-            }}
-          />
+          {/* components, revealed only near the cursor. overflow-clip stops the
+              circle widening the page when the cursor is near the right edge. */}
+          <div className="pointer-events-none absolute inset-0 overflow-clip">
+            <div
+              ref={spotlightRef}
+              className="absolute top-0 left-0 overflow-hidden will-change-transform"
+              style={{
+                width: SPOTLIGHT_RADIUS * 2,
+                height: SPOTLIGHT_RADIUS * 2,
+                opacity: 0,
+                WebkitMaskImage: `radial-gradient(circle ${SPOTLIGHT_RADIUS}px at center, black 0%, transparent 100%)`,
+                maskImage: `radial-gradient(circle ${SPOTLIGHT_RADIUS}px at center, black 0%, transparent 100%)`,
+              }}
+            >
+              <div
+                ref={patternRef}
+                className="absolute top-0 left-0 will-change-transform"
+                style={{
+                  width: TILE_W + SPOTLIGHT_RADIUS * 2,
+                  height: TILE_H + SPOTLIGHT_RADIUS * 2,
+                  backgroundImage: `url(${componentsSvg})`,
+                  ...tiledLayerStyle,
+                }}
+              />
+            </div>
+          </div>
 
           {/* HERO */}
           <div
             id="home"
-            className="relative w-full h-[100vh] flex items-center justify-center text-center px-4">
+            className="relative w-full h-[100vh] flex items-center justify-center text-center px-4"
+          >
             <div className="relative max-w-3xl">
               <p className="text-sm font-semibold text-text tracking-wide uppercase mb-10">
                 The University of Sydney Electrical Engineering Society
@@ -123,22 +192,32 @@ function App() {
               <div className="flex mt-20 items-center justify-center gap-4">
                 <a
                   href="#about"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform">
+                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                >
                   About
                 </a>
                 <a
                   href="#events"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform">
+                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                >
                   Events
                 </a>
                 <a
                   href="#sponsors"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-all">
+                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-all"
+                >
                   Sponsors
                 </a>
                 <a
+                  href="#faq"
+                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                >
+                  FAQ
+                </a>
+                <a
                   href="#contact"
-                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform">
+                  className="text-[1.2vw] px-6 py-3 rounded-lg border border-white/10 bg-bg text-text-h font-semibold hover:bg-code-bg hover:-translate-y-0.5 transition-transform"
+                >
                   Contact
                 </a>
               </div>
@@ -148,14 +227,17 @@ function App() {
           {/* ABOUT */}
           <div
             id="about"
-            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16">
+            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
+          >
             <div className="relative bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
               <div className="text-text-h text-4xl">About Us</div>
               <div className="text-lg text-text-h text-left font-normal mt-6">
-                The University of Sydney Electrical Engineering Society
-                (SparkSoc) is a not-for-profit student organisation. We hold
-                social events, support students academically and connect
-                students with employers.
+                Founded in 2005, the University of Sydney Electrical Engineering
+                Society (SparkSoc) is a not-for-profit student organisation. We
+                hold social events, support students academically and connect
+                students with employers. We have a strong history and reputation
+                within the broader engineering community, and we are proud to be
+                a part of the University of Sydney.
               </div>
               <div className="w-full border-b-1 mt-10">
                 <div className="text-text text-2xl text-left">
@@ -178,7 +260,8 @@ function App() {
           {/* EVENTS */}
           <div
             id="events"
-            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16">
+            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
+          >
             <div className="relative min-w-0 bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
               <div className="text-text-h text-4xl mb-10">Events</div>
               <EventsSection></EventsSection>
@@ -190,7 +273,8 @@ function App() {
           {/* SPONSORS */}
           <div
             id="sponsors"
-            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16">
+            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
+          >
             <div className="relative bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
               <div className="text-text-h text-4xl">Sponsors</div>
               <SponsorsSection></SponsorsSection>
@@ -202,6 +286,35 @@ function App() {
               <div className="text-lg text-text-h text-left font-normal mt-2">
                 SparkSoc believes
               </div>
+              <div className="w-full flex flex-row gap-6 justify-center">
+              {/* opens the PDF linked under "prospectuslink" in the Sponsors sheet */}
+              <ProspectusButton className="flex items-center justify-center gap-2 w-full mt-10 text-2xl text-text-h border border-white/30 rounded-lg py-3 transition-colors duration-200 hover:bg-white hover:text-bg">
+                View Prospectus
+              </ProspectusButton>
+              {/* opens the visitor's email app with a new message to us; the
+                  subject is pre-filled (delete "?subject=..." to leave it blank) */}
+              <a
+                href="mailto:sponsorship@sparksoc.com?subject=Sponsorship%20enquiry"
+                className="flex items-center justify-center gap-2 w-full mt-10 text-2xl text-text-h border border-white/30 rounded-lg py-3 transition-colors duration-200 hover:bg-white hover:text-bg"
+              >
+                Sponsor Us
+              </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-50"></div>
+
+          {/* FAQ */}
+          <div
+            id="faq"
+            className="relative w-full flex items-center justify-center text-center px-4 scroll-mt-16"
+          >
+            <div className="relative min-w-0 bg-bg-secondary w-full mx-[15vw] border-1 border-white/10 rounded-4xl p-15">
+              <div className="text-text-h text-4xl">
+                Frequently Asked Questions
+              </div>
+              <FaqSection></FaqSection>
             </div>
           </div>
 

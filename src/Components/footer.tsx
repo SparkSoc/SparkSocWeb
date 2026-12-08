@@ -33,14 +33,14 @@ export default function Footer() {
               <FaLinkedin className="w-7 h-7 " />
             </a>
             <a
-              href="https://www.linkedin.com/company/usydelectrical"
+              href="https://www.instagram.com/usydelectrical"
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 border-white/15 flex items-center justify-center text-text-h hover:text-accent transition-colors">
               <RiInstagramFill className="w-7 h-7 " />
             </a>
             <a
-              href="https://www.linkedin.com/company/usydelectrical"
+              href="https://www.facebook.com/usydelectrical/"
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 border-white/15 flex items-center justify-center text-text-h hover:text-accent transition-colors">
