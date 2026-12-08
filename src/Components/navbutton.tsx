@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import React from "react";
 
 const LINKS = ["Home", "About", "Events", "Sponsors", "FAQ", "Contact"];
 

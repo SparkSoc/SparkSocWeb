@@ -1,9 +1,8 @@
 interface TeamMemberProps {
   name: string;
-  role: string;
 }
 
-export default function UnderlineHeader({ name, role }: TeamMemberProps) {
+export default function UnderlineHeader({ name}: TeamMemberProps) {
   return (
     <div>
       <div>{name}</div>

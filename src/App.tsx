@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import NavLinks from "./Components/navbutton";
 import gridSvg from "./assets/grid.svg";
 import componentsSvg from "./assets/components.svg";
-import Logo from "./assets/Logo-CircleOutlined-Transparent.svg";
-import UnderlineHeader from "./Components/underlineHeader";
 import TeamSection from "./Components/teamSection";
 import SponsorsSection, { ProspectusButton } from "./Components/sponsorsSection";
 import Footer from "./Components/footer";
