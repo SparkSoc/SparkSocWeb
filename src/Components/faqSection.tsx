@@ -85,7 +85,7 @@ function FaqItem({
         }`}>
         <div className="overflow-hidden">
           <p
-            className={`pb-6 pr-10 text-left text-lg xl:text-base text-text font-normal whitespace-pre-line transition-opacity duration-300 ${
+            className={`pb-6 pr-10 text-left max-xl:text-justify max-xl:hyphens-auto text-lg xl:text-base text-text font-normal whitespace-pre-line transition-opacity duration-300 ${
               open ? "opacity-100" : "opacity-0"
             }`}>
             <AnswerText text={faq.answer} />

@@ -23,7 +23,7 @@ function StatTile({
   label: string;
 }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
+    <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 max-sm:bg-bg-tertiary max-sm:rounded-3xl max-sm:border max-sm:border-white/10 max-sm:p-8">
       <div className="w-12 h-12 rounded-full bg-bg flex items-center justify-center text-accent">
         {icon}
       </div>
@@ -79,13 +79,14 @@ export default function SocialSection() {
       </div>
 
       {/* columns 2-3: views per quarter + instagram followers */}
-      <div className="xl:col-span-2 bg-bg-tertiary rounded-3xl border border-white/10 p-5 sm:p-8 flex flex-row items-stretch gap-4 sm:gap-8">
+      {/* on phones this card dissolves ("contents") so each stat is its own row */}
+      <div className="max-sm:contents xl:col-span-2 bg-bg-tertiary rounded-3xl border border-white/10 p-8 flex flex-row items-stretch gap-8">
         <StatTile
           icon={<FaInstagram className="w-6 h-6" />}
           value={stats.instagramFollowers}
           label="Instagram followers"
         />
-        <div className="w-px bg-white/10" />
+        <div className="max-sm:hidden w-px bg-white/10" />
         <StatTile
           icon={<FaEye className="w-6 h-6" />}
           value={stats.viewsPerQuarter}
